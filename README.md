@@ -1,4 +1,4 @@
-# Digital Forensic Investigation & Evidence Management System (DFEMS)
+﻿# Digital Forensic Investigation & Evidence Management System (DFEMS)
 
 A web-based platform designed for law enforcement agencies, investigation units, and digital forensic laboratories to manage digital evidence securely from the moment of seizure until courtroom presentation.
 
@@ -6,7 +6,7 @@ Digital evidence loses admissibility in court if the investigating agency cannot
 
 Every evidence item is hashed using **SHA-256** upon intake and can be re-verified on demand or on a schedule. Each custody handover requires dual sign-off from both the releasing and receiving parties. All system actions are recorded in an append-only, hash-chained audit ledger that cannot be modified or deleted by any user, including system administrators.
 
-**Live Deployment:** [https://dfems.tech](https://dfems.tech)
+**Live Deployment:** https://dfems.tech
 
 ---
 
@@ -85,7 +85,7 @@ The system architecture and workflows are engineered to comply with the **Cyber 
 
 ### Installation Steps
 
-```bash
+``bash
 # 1. Clone the repository
 git clone [https://github.com/shahriarsabbirswe/forensic-evidence-system.git](https://github.com/shahriarsabbirswe/forensic-evidence-system.git)
 cd forensic-evidence-system
@@ -97,3 +97,13 @@ npm install
 # 3. Configure environment variables
 cp .env.example .env
 php artisan key:generate
+
+# 4. Configure DB credentials in .env, then migrate and seed
+php artisan migrate --seed
+
+# 5. Build frontend assets and start the server
+npm run build
+php artisan serve
+``
+
+The application will be accessible at http://127.0.0.1:8000.
