@@ -9,6 +9,7 @@ use App\Http\Controllers\EvidenceTransferController;
 use App\Http\Controllers\InvestigationTimelineController;
 use App\Http\Controllers\EvidenceLifecycleController;
 use App\Http\Controllers\ForensicReportController;
+use App\Http\Controllers\ForensicExaminationController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -19,14 +20,21 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::get('/search', [SearchController::class, 'index'])->name('search.index');
-});
 
-Route::middleware('auth')->group(function () {
+    // Profile and Search
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
 
+    Route::patch('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+
+    Route::delete('/profile', [ProfileController::class, 'destroy'])
+        ->name('profile.destroy');
+
+    Route::get('/search', [SearchController::class, 'index'])
+        ->name('search.index');
+
+    // Investigation Cases
     Route::get('/cases', [InvestigationCaseController::class, 'index'])
         ->middleware('can:case.view')
         ->name('cases.index');
@@ -51,7 +59,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('can:case.edit')
         ->name('cases.update');
 
-    // Team assignment
+    // Team Assignment
     Route::post('/cases/{case}/assign', [InvestigationCaseController::class, 'assign'])
         ->middleware('can:case.assign')
         ->name('cases.assign');
@@ -60,7 +68,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('can:case.assign')
         ->name('cases.unassign');
 
-    // FR11: Court-ready forensic report generation
+    // FR11: Court-ready Forensic Report Generation
     Route::get('/cases/{case}/report/preview', [ForensicReportController::class, 'preview'])
         ->middleware('can:case.view')
         ->name('cases.report.preview');
@@ -69,7 +77,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('can:case.view')
         ->name('cases.report.download');
 
-    // Evidence is always registered against a case.
+    // Evidence Registration
     Route::get('/cases/{case}/evidence/create', [EvidenceController::class, 'create'])
         ->middleware('can:evidence.register')
         ->name('evidence.create');
@@ -78,7 +86,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('can:evidence.register')
         ->name('evidence.store');
 
-    // Once registered, an item is addressed on its own.
+    // Evidence Details
     Route::get('/evidence/{evidence}', [EvidenceController::class, 'show'])
         ->middleware('can:evidence.view')
         ->name('evidence.show');
@@ -95,7 +103,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('can:evidence.view')
         ->name('evidence.download');
 
-    // FR6: evidence transfers
+    // FR6: Evidence Transfers
     Route::get('/transfers', [EvidenceTransferController::class, 'index'])
         ->middleware('can:transfer.view')
         ->name('transfers.index');
@@ -132,10 +140,36 @@ Route::middleware('auth')->group(function () {
         ->middleware('can:transfer.view')
         ->name('transfers.cancel');
 
-    // Module 3: FR10 (Investigation Timeline) & FR12 (Retention, Archival & Disposal)
+    // FR9: Forensic Examination Notes and Findings
+    Route::get('/evidence/{evidence}/examinations', [ForensicExaminationController::class, 'index'])
+        ->middleware('can:evidence.view')
+        ->name('evidence.examinations.index');
+
+    Route::get('/evidence/{evidence}/examinations/create', [ForensicExaminationController::class, 'create'])
+        ->middleware('can:evidence.verify')
+        ->name('evidence.examinations.create');
+
+    Route::post('/evidence/{evidence}/examinations', [ForensicExaminationController::class, 'store'])
+        ->middleware('can:evidence.verify')
+        ->name('evidence.examinations.store');
+
+    Route::get('/evidence/{evidence}/examinations/{examination}/edit', [ForensicExaminationController::class, 'edit'])
+        ->middleware('can:evidence.verify')
+        ->name('evidence.examinations.edit');
+
+    Route::put('/evidence/{evidence}/examinations/{examination}', [ForensicExaminationController::class, 'update'])
+        ->middleware('can:evidence.verify')
+        ->name('evidence.examinations.update');
+
+    Route::delete('/evidence/{evidence}/examinations/{examination}', [ForensicExaminationController::class, 'destroy'])
+        ->middleware('can:evidence.verify')
+        ->name('evidence.examinations.destroy');
+
+    // FR10: Investigation Timeline
     Route::get('/timeline/{evidence}', [InvestigationTimelineController::class, 'show'])
         ->name('timeline.show');
 
+    // FR12: Retention, Archival and Disposal
     Route::get('/retention', [EvidenceLifecycleController::class, 'index'])
         ->name('retention.index');
 
